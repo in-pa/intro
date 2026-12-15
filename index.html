@@ -1,0 +1,3118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>학원 출석부</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-header: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --border-dark: #94a3b8;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --highlight-sched: #fef08a;
+      --highlight-sched-hover: #fde047;
+      --sat-bg: #eff6ff;
+      --sat-fg: #1d4ed8;
+      --sun-bg: #fef2f2;
+      --sun-fg: #b91c1c;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: rgba(79, 70, 229, 0.16);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.35;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+    }
+
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin: 0;
+    }
+
+    .date-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 3px 6px;
+    }
+
+    .icon-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .date-select {
+      border: 1px solid var(--border-mid);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      height: 30px;
+      padding: 0 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-mid);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      height: 34px;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f8fafc;
+      border-color: var(--border-dark);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-soft {
+      color: #be123c;
+      border-color: #fecdd3;
+      background: #fff1f2;
+    }
+
+    .btn-danger-soft:hover {
+      background: #ffe4e6;
+    }
+
+    .class-tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-mid);
+      padding: 6px 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .class-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .class-tab-btn {
+      border: 1px solid var(--border-mid);
+      border-bottom: none;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border-radius: 10px 10px 0 0;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      top: 1px;
+      touch-action: manipulation;
+    }
+
+    .class-tab-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .class-tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #c7d2fe;
+      border-bottom: 2px solid var(--primary-soft);
+      z-index: 2;
+    }
+
+    .class-tab-btn.active.entrance-tab {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+      border-bottom: 2px solid #fff7ed;
+    }
+
+    .class-tab-btn.active.situation-tab {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #bae6fd;
+      border-bottom: 2px solid #f0f9ff;
+    }
+
+    .tab-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+    }
+
+    .class-tab-btn.active .tab-count-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .class-tab-btn.active.entrance-tab .tab-count-badge {
+      background: #ea580c;
+      color: #fff;
+    }
+
+    .class-tab-btn.active.situation-tab .tab-count-badge {
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .legend-bar {
+      background: var(--primary-soft);
+      border-bottom: 1px solid #c7d2fe;
+      padding: 6px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .chip-출석 { background: #10b981; color: #fff; }
+    .chip-결석 { background: #ef4444; color: #fff; }
+    .chip-병결 { background: #f59e0b; color: #fff; }
+    .chip-여행 { background: #8b5cf6; color: #fff; }
+    .chip-학교 { background: #f97316; color: #fff; }
+    .chip-기타 { background: #475569; color: #fff; }
+    .chip-보강 { background: #2563eb; color: #fff; }
+    .chip-보강일 { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+
+    .subj-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 800;
+      border-radius: 4px;
+      padding: 0 3px;
+      line-height: 1.25;
+      margin-left: 2px;
+    }
+    .subj-hand { background: #fce7f3; color: #9d174d; border: 1px solid #fbcfe8; }
+    .subj-comp { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .subj-both { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
+
+    .save-pill {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .table-wrap {
+      flex: 1;
+      margin: 10px 14px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: auto;
+      position: relative;
+      touch-action: pan-x pan-y;
+    }
+
+    table.att-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+      text-align: center;
+      table-layout: fixed;
+    }
+
+    .col-name    { width: 122px; min-width: 122px; max-width: 122px; left: 0; }
+    .col-sched   { width: 146px; min-width: 146px; max-width: 146px; left: 122px; }
+    .col-reg     { width: 54px;  min-width: 54px;  max-width: 54px;  left: 268px; }
+    .col-rem     { width: 54px;  min-width: 54px;  max-width: 54px;  left: 322px; }
+    .col-abs     { width: 46px;  min-width: 46px;  max-width: 46px;  left: 376px; }
+    .col-makeup  { width: 46px;  min-width: 46px;  max-width: 46px;  left: 422px; }
+
+    .sticky-left {
+      position: sticky;
+      z-index: 15;
+    }
+
+    .sticky-left-shadow {
+      box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.12);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-header);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      border-right: 1px solid var(--border-mid);
+      border-bottom: 1px solid var(--border-mid);
+      padding: 4px 2px;
+      height: 28px;
+    }
+
+    thead tr:nth-child(2) th {
+      top: 28px;
+      border-bottom: 2px solid var(--border-dark);
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    thead th.sticky-left {
+      z-index: 30;
+    }
+
+    thead th.sat {
+      background: var(--sat-bg);
+      color: var(--sat-fg);
+    }
+
+    thead th.sun {
+      background: var(--sun-bg);
+      color: var(--sun-fg);
+    }
+
+    .student-bottom-border {
+      border-bottom: 2px solid var(--border-dark) !important;
+    }
+
+    .slot-divider-border {
+      border-bottom: 1px dashed var(--border-mid) !important;
+    }
+
+    .info-cell {
+      border-right: 1px solid var(--border-mid);
+      padding: 4px 6px;
+      vertical-align: middle;
+    }
+
+
+    .drag-handle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 32px;
+      color: var(--text-muted);
+      cursor: grab;
+      font-size: 12px;
+      user-select: none;
+      touch-action: none;
+      flex-shrink: 0;
+      border-radius: 4px;
+      letter-spacing: -1px;
+    }
+
+    .drag-handle:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    tr.dragging-student td {
+      opacity: 0.45;
+      background-color: #e0e7ff !important;
+    }
+
+    tr.drag-over-top td {
+      box-shadow: inset 0 3px 0 0 var(--primary);
+    }
+
+    tr.drag-over-bottom td {
+      box-shadow: inset 0 -3px 0 0 var(--primary);
+    }
+
+    .student-name-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .student-name-text {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--text-main);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .student-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 2px;
+    }
+
+    .student-group-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .level-tag-elem {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #065f46;
+      background: #d1fae5;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .level-tag-sec {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #3730a3;
+      background: #e0e7ff;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .level-tag-ent {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #9a3412;
+      background: #ffedd5;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .level-tag-sit {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      color: #075985;
+      background: #e0f2fe;
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+
+    .student-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      flex-shrink: 0;
+    }
+
+    .mini-act-btn {
+      border: 1px solid var(--border-light);
+      background: #fff;
+      color: var(--text-sub);
+      border-radius: 4px;
+      font-size: 9px;
+      line-height: 1.1;
+      padding: 1px 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .mini-act-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .mini-act-btn.del:hover {
+      background: #ffe4e6;
+      color: #be123c;
+      border-color: #fda4af;
+    }
+
+    .sched-btn {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--border-mid);
+      background: #fff;
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 3px 4px;
+      touch-action: manipulation;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .sched-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .stat-num {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .rem-badge {
+      display: inline-block;
+      min-width: 30px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .rem-badge.zero {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .rem-badge.neg {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .att-td {
+      width: 64px;
+      min-width: 64px;
+      max-width: 64px;
+      height: 26px;
+      padding: 1px;
+      border-right: 1px solid var(--border-mid);
+      vertical-align: middle;
+      background-color: #ffffff;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .att-td.is-scheduled {
+      background-color: var(--highlight-sched);
+    }
+
+    .att-td:hover {
+      filter: brightness(0.95);
+    }
+
+    .att-td.is-scheduled:hover {
+      background-color: var(--highlight-sched-hover);
+    }
+
+    .att-td.active-target {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+
+    .slot-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      pointer-events: none;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .slot-hint {
+      font-size: 9px;
+      color: rgba(100, 116, 139, 0.72);
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .popup-menu {
+      position: fixed;
+      z-index: 60;
+      width: 260px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 10px;
+      display: none;
+      touch-action: manipulation;
+    }
+
+    .popup-menu.open {
+      display: block;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .popup-close {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .popup-subj-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+    }
+
+    .subj-pick-btn {
+      border: 1px solid var(--border-mid);
+      background: #fff;
+      color: var(--text-sub);
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+
+    .subj-pick-btn.selected-subj {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .popup-section-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin: 6px 0 4px;
+    }
+
+    .popup-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    .popup-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .choice-btn {
+      min-height: 35px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-mid);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-출석 { background: #10b981; color: #fff; border-color: #059669; }
+    .choice-결석 { background: #ef4444; color: #fff; border-color: #dc2626; }
+    .choice-병결 { background: #f59e0b; color: #fff; border-color: #d97706; }
+    .choice-여행 { background: #8b5cf6; color: #fff; border-color: #7c3aed; }
+    .choice-학교 { background: #f97316; color: #fff; border-color: #ea580c; }
+    .choice-기타 { background: #475569; color: #fff; border-color: #334155; }
+    .choice-보강 { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+    .choice-보강일 { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; }
+    .choice-지우기 { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .form-row {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 38px;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .form-input:focus {
+      outline: 2px solid var(--primary);
+      border-color: var(--primary);
+    }
+
+    .level-choice-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .level-option-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid);
+      background: #f8fafc;
+      color: var(--text-sub);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .level-option-btn.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .day-cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .day-slot-card {
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .day-slot-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slot-config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 4px 6px;
+    }
+
+    .slot-config-row.active-row {
+      background: #fefce8;
+      border-color: #eab308;
+    }
+
+    .slot-time-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .slot-subj-select {
+      border: 1px solid var(--border-mid);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text-main);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .empty-state {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <div class="brand-icon">출</div>
+          <div>
+            <h1 class="brand-title">학원 출석부</h1>
+            <p class="brand-sub">초등부 4타임(1:30) · 중·고등부 2타임(3:00) · 입시반 3타임(10:00~) · 손그림 / 컴퓨터 / 손+컴</p>
+          </div>
+        </div>
+
+        <div class="date-picker-group">
+          <button type="button" id="prevMonthBtn" class="icon-btn" title="이전 달">◀</button>
+          <select id="yearSelect" class="date-select" aria-label="연도 선택"></select>
+          <span style="font-size:12px;font-weight:700;">년</span>
+          <select id="monthSelect" class="date-select" aria-label="월 선택"></select>
+          <span style="font-size:12px;font-weight:700;">월</span>
+          <button type="button" id="nextMonthBtn" class="icon-btn" title="다음 달">▶</button>
+        </div>
+
+        <label class="toggle-pill">
+          <input type="checkbox" id="excludeSundayCheck" checked />
+          <span>일요일 제외</span>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" id="openAddStudentBtn" class="btn btn-primary">+ 학생 추가</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-success">엑셀(CSV) 저장</button>
+        <button type="button" id="saveJsonBtn" class="btn">백업 저장(.json)</button>
+        <button type="button" id="loadJsonTriggerBtn" class="btn">백업 불러오기</button>
+        <input type="file" id="loadJsonInput" accept=".json,application/json" style="display:none;" />
+        <button type="button" id="resetSampleBtn" class="btn btn-danger-soft">샘플 초기화</button>
+      </div>
+    </header>
+
+    <div class="class-tabs-bar">
+      <div class="class-tabs" role="tablist" aria-label="반 구분 탭">
+        <button type="button" id="tabPrepBtn" class="class-tab-btn active" data-tab="prep" role="tab" aria-selected="true">
+          <span>예비반 (초등부 · 중·고등부)</span>
+          <span id="tabPrepCount" class="tab-count-badge">0</span>
+        </button>
+        <button type="button" id="tabCartoonBtn" class="class-tab-btn entrance-tab" data-tab="entrance_cartoon" role="tab" aria-selected="false">
+          <span>입시반 · 칸만화반</span>
+          <span id="tabCartoonCount" class="tab-count-badge">0</span>
+        </button>
+        <button type="button" id="tabSituationBtn" class="class-tab-btn situation-tab" data-tab="entrance_situation" role="tab" aria-selected="false">
+          <span>입시반 · 상황표현반</span>
+          <span id="tabSituationCount" class="tab-count-badge">0</span>
+        </button>
+      </div>
+      <div style="font-size:11px;color:var(--text-sub);font-weight:700;padding-bottom:4px;">
+        ※ 반별로 출석부 표·학생 순서·CSV 저장이 각각 분리됩니다
+      </div>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <strong style="color:var(--text-main);">출석:</strong>
+        <span class="chip chip-출석">출석</span>
+        <span class="chip chip-결석">결석</span>
+        <span class="chip chip-병결">병결</span>
+        <span class="chip chip-여행">여행</span>
+        <span class="chip chip-학교">학교</span>
+        <span class="chip chip-기타">기타</span>
+        <span class="chip chip-보강">보강</span>
+        <span class="chip chip-보강일">보강일</span>
+        <span style="margin-left:4px;">
+          <strong style="color:var(--text-main);">과목:</strong>
+          <span class="subj-badge subj-hand">손</span> 손그림
+          <span class="subj-badge subj-comp">컴</span> 컴퓨터
+          <span class="subj-badge subj-both">손+컴</span> 같이
+        </span>
+      </div>
+      <span id="saveStatus" class="save-pill">자동 저장됨</span>
+    </div>
+
+    <div class="table-wrap" id="tableWrap">
+      <table class="att-table" id="attTable">
+        <thead id="attThead"></thead>
+        <tbody id="attTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="statusPopup" class="popup-menu" role="dialog" aria-label="출석 상태 선택">
+    <div class="popup-header">
+      <span id="statusPopupTitle">출석 선택</span>
+      <button type="button" id="closeStatusPopupBtn" class="popup-close" aria-label="닫기">✕</button>
+    </div>
+
+    <div class="popup-section-label">해당 칸 수업 구분 (선택 시 즉시 반영)</div>
+    <div class="popup-subj-bar" id="popupSubjBar">
+      <button type="button" class="subj-pick-btn" data-subj="">기본</button>
+      <button type="button" class="subj-pick-btn" data-subj="손그림">손그림</button>
+      <button type="button" class="subj-pick-btn" data-subj="컴퓨터">컴퓨터</button>
+      <button type="button" class="subj-pick-btn" data-subj="손그림+컴퓨터">손+컴</button>
+    </div>
+
+    <div class="popup-grid-1">
+      <button type="button" class="choice-btn choice-출석" data-status="출석">출석</button>
+    </div>
+
+    <div class="popup-section-label">결석 및 사유 (남은타임 미차감 · 결석 수 +1)</div>
+    <div class="popup-grid-1" style="margin-bottom:5px;">
+      <button type="button" class="choice-btn choice-결석" data-status="결석">결석</button>
+    </div>
+    <div class="popup-grid-2">
+      <button type="button" class="choice-btn choice-병결" data-status="병결">병결</button>
+      <button type="button" class="choice-btn choice-여행" data-status="여행">여행</button>
+      <button type="button" class="choice-btn choice-학교" data-status="학교">학교</button>
+      <button type="button" class="choice-btn choice-기타" data-status="기타">기타</button>
+    </div>
+
+    <div class="popup-section-label">보강 (남은타임 -1 · 보강 +1) / 보강일 (표시만)</div>
+    <div class="popup-grid-2">
+      <button type="button" class="choice-btn choice-보강" data-status="보강">보강</button>
+      <button type="button" class="choice-btn choice-보강일" data-status="보강일">보강일</button>
+    </div>
+
+    <div class="popup-section-label">초기화</div>
+    <div class="popup-grid-1">
+      <button type="button" class="choice-btn choice-지우기" data-status="">지우기</button>
+    </div>
+  </div>
+
+  <div id="studentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 class="modal-title" id="studentModalTitle">학생 추가</h2>
+
+      <div id="newStudentFields">
+        <div class="form-row">
+          <label class="form-label" for="studentNameInput">학생 이름 *</label>
+          <input type="text" id="studentNameInput" class="form-input" placeholder="예: 홍길동" />
+        </div>
+        <div class="form-row">
+          <label class="form-label" id="studentNoteLabel" for="studentNoteInput">학년 / 학교 / 반 메모 (선택)</label>
+          <input type="text" id="studentNoteInput" class="form-input" placeholder="예: 초4 / 한밭초 / A반" />
+        </div>
+      </div>
+
+      <div class="form-row" id="modalLevelSection">
+        <label class="form-label" id="modalLevelLabel">학생 구분 (시간표 구조)</label>
+        <div class="level-choice-row">
+          <button type="button" class="level-option-btn" id="levelElemBtn" data-level="elementary">
+            초등부 (4타임 · 1:30)
+          </button>
+          <button type="button" class="level-option-btn" id="levelSecBtn" data-level="secondary">
+            중·고등부 (2타임 · 3:00)
+          </button>
+          <button type="button" class="level-option-btn" id="levelEntBtn" data-level="entrance_cartoon">
+            입시반 · 칸만화반 (3타임 · 10:00~)
+          </button>
+          <button type="button" class="level-option-btn" id="levelSitBtn" data-level="entrance_situation">
+            입시반 · 상황표현반 (3타임 · 10:00~)
+          </button>
+        </div>
+      </div>
+
+      <div class="form-row" id="modalScheduleSection">
+        <label class="form-label" id="modalScheduleLabel">수강요일 및 타임별 과목 설정 (없음 / 손그림 / 컴퓨터 / 손그림+컴퓨터)</label>
+        <div class="day-cycle-grid" id="modalDayGrid"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="cancelStudentModalBtn" class="btn">취소</button>
+        <button type="button" id="confirmStudentModalBtn" class="btn btn-primary">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:360px;">
+      <h2 class="modal-title" id="infoModalTitle">알림</h2>
+      <p id="infoModalText" style="margin:0 0 16px;font-size:13px;color:var(--text-sub);white-space:pre-line;"></p>
+      <div class="modal-footer" id="infoModalFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'academy_attendance_v3_2026';
+      const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+      const MON_TO_SAT = [
+        { dow: 1, label: '월' },
+        { dow: 2, label: '화' },
+        { dow: 3, label: '수' },
+        { dow: 4, label: '목' },
+        { dow: 5, label: '금' },
+        { dow: 6, label: '토' }
+      ];
+
+      const ENTRANCE_WEEKDAY_SLOTS = [
+        { key: 'm1', label: '10:00-1:00', short: '10:00-1:00' },
+        { key: 's1', label: '2:00-5:00', short: '2:00-5:00' },
+        { key: 's2', label: '6:00-9:00', short: '6:00-9:00' }
+      ];
+
+      const ENTRANCE_WEEKEND_SLOTS = [
+        { key: 'm1', label: '10:00-1:00', short: '10:00-1:00' },
+        { key: 's1', label: '2:00-5:00', short: '2:00-5:00' },
+        { key: 's2', label: '6:00-9:00', short: '6:00-9:00' }
+      ];
+
+      const WEEKDAY_TIME_SLOTS_BY_LEVEL = {
+        elementary: [
+          { key: 't1', label: '2:00-3:30', short: '2:00' },
+          { key: 't2', label: '3:30-5:00', short: '3:30' },
+          { key: 't3', label: '6:00-7:30', short: '6:00' },
+          { key: 't4', label: '7:30-9:00', short: '7:30' }
+        ],
+        secondary: [
+          { key: 's1', label: '2:00-5:00', short: '2:00-5:00' },
+          { key: 's2', label: '6:00-9:00', short: '6:00-9:00' }
+        ],
+        entrance_cartoon: ENTRANCE_WEEKDAY_SLOTS,
+        entrance_situation: ENTRANCE_WEEKDAY_SLOTS
+      };
+
+      const WEEKEND_TIME_SLOTS_BY_LEVEL = {
+        elementary: [
+          { key: 't1', label: '10:00-11:30', short: '10:00' },
+          { key: 't2', label: '11:30-1:00', short: '11:30' },
+          { key: 't3', label: '2:00-3:30', short: '2:00' },
+          { key: 't4', label: '2:30-5:00', short: '2:30' }
+        ],
+        secondary: [
+          { key: 's1', label: '10:00-1:00', short: '10:00-1:00' },
+          { key: 's2', label: '2:00-5:00', short: '2:00-5:00' }
+        ],
+        entrance_cartoon: ENTRANCE_WEEKEND_SLOTS,
+        entrance_situation: ENTRANCE_WEEKEND_SLOTS
+      };
+
+      const SUBJECT_OPTIONS = ['', '손그림', '컴퓨터', '손그림+컴퓨터'];
+      const ABSENCE_SET = new Set(['결석', '병결', '여행', '학교', '기타']);
+      const VALID_STATUS_SET = new Set(['출석', '결석', '병결', '여행', '학교', '기타', '보강', '보강일']);
+
+      let state = {
+        year: 2026,
+        month: 12,
+        excludeSunday: true,
+        activeTab: 'prep',
+        students: [],
+        monthlyStudents: {},
+        excludedMonthlyStudents: {},
+        records: {},
+        subjectOverrides: {}
+      };
+
+      let activePopup = {
+        studentId: null,
+        day: null,
+        slot: null
+      };
+
+      function normalizeLevel(lvl) {
+        if (lvl === 'entrance_situation' || lvl === 'situation') return 'entrance_situation';
+        if (lvl === 'entrance_cartoon' || lvl === 'entrance' || lvl === 'cartoon') return 'entrance_cartoon';
+        if (lvl === 'secondary') return 'secondary';
+        return 'elementary';
+      }
+
+      function isEntranceLevel(lvl) {
+        const nl = normalizeLevel(lvl);
+        return nl === 'entrance_cartoon' || nl === 'entrance_situation';
+      }
+
+      function normalizeTab(tab) {
+        if (tab === 'entrance_cartoon' || tab === 'entrance') return 'entrance_cartoon';
+        if (tab === 'entrance_situation') return 'entrance_situation';
+        return 'prep';
+      }
+
+      function getLevelLabel(lvl) {
+        const nl = normalizeLevel(lvl);
+        if (nl === 'entrance_cartoon') return '입시반 · 칸만화반';
+        if (nl === 'entrance_situation') return '입시반 · 상황표현반';
+        if (nl === 'secondary') return '중·고등부';
+        return '초등부';
+      }
+
+      function getTabDisplayName(tab) {
+        const nt = normalizeTab(tab);
+        if (nt === 'entrance_cartoon') return '입시반 · 칸만화반';
+        if (nt === 'entrance_situation') return '입시반 · 상황표현반';
+        return '예비반(초등부·중·고등부)';
+      }
+
+      function getTabFileSlug(tab) {
+        const nt = normalizeTab(tab);
+        if (nt === 'entrance_cartoon') return '입시반_칸만화반';
+        if (nt === 'entrance_situation') return '입시반_상황표현반';
+        return '예비반';
+      }
+
+      function normalizeSubject(val) {
+        if (!val) return '';
+        if (val === '손+컴') return '손그림+컴퓨터';
+        return SUBJECT_OPTIONS.includes(val) ? val : '';
+      }
+
+      function getSubjectShort(subj) {
+        if (subj === '손그림') return { text: '손', cls: 'subj-hand' };
+        if (subj === '컴퓨터') return { text: '컴', cls: 'subj-comp' };
+        if (subj === '손그림+컴퓨터') return { text: '손+컴', cls: 'subj-both' };
+        return null;
+      }
+
+      function isWeekendDow(dow) {
+        return dow === 0 || dow === 6;
+      }
+
+      function getSlotDefs(level, dow = 1) {
+        const lvl = normalizeLevel(level);
+        return isWeekendDow(dow)
+          ? WEEKEND_TIME_SLOTS_BY_LEVEL[lvl]
+          : WEEKDAY_TIME_SLOTS_BY_LEVEL[lvl];
+      }
+
+      function createEmptyDaySlots(level) {
+        const defs = getSlotDefs(level);
+        const obj = {};
+        defs.forEach(d => { obj[d.key] = ''; });
+        return obj;
+      }
+
+      function createEmptyWeekSchedule(level) {
+        const res = {};
+        MON_TO_SAT.forEach(m => {
+          res[m.dow] = createEmptyDaySlots(level);
+        });
+        return res;
+      }
+
+      function normalizeDaySlotObj(raw, level) {
+        const defs = getSlotDefs(level);
+        const out = {};
+        if (raw && typeof raw === 'object') {
+          if (Array.isArray(raw.slots)) {
+            defs.forEach((d, idx) => {
+              out[d.key] = raw.slots[idx] ? (normalizeSubject(raw.slots[idx]) || '손그림') : '';
+            });
+            return out;
+          }
+          if ('day' in raw || 'evening' in raw) {
+            const nl = normalizeLevel(level);
+            if (nl === 'elementary') {
+              out.t1 = raw.day ? '손그림' : '';
+              out.t2 = '';
+              out.t3 = raw.evening ? '컴퓨터' : '';
+              out.t4 = '';
+            } else if (isEntranceLevel(nl)) {
+              out.m1 = '';
+              out.s1 = raw.day ? '손그림' : '';
+              out.s2 = raw.evening ? '컴퓨터' : '';
+            } else {
+              out.s1 = raw.day ? '손그림' : '';
+              out.s2 = raw.evening ? '컴퓨터' : '';
+            }
+            return out;
+          }
+          defs.forEach(d => {
+            const v = raw[d.key];
+            if (v === true) out[d.key] = '손그림';
+            else out[d.key] = normalizeSubject(v);
+          });
+          return out;
+        }
+        const n = Number(raw) || 0;
+        defs.forEach((d, idx) => { out[d.key] = idx < n ? '손그림' : ''; });
+        return out;
+      }
+
+      function normalizeScheduleObj(rawSched, level) {
+        const res = {};
+        MON_TO_SAT.forEach(m => {
+          res[m.dow] = normalizeDaySlotObj(rawSched?.[m.dow], level);
+        });
+        return res;
+      }
+
+      function cloneWeekSchedule(sched, level) {
+        return normalizeScheduleObj(sched, level);
+      }
+
+      let modalMode = 'add';
+      let editingStudentId = null;
+      let draftLevel = 'elementary';
+      let draftSchedule = createEmptyWeekSchedule('elementary');
+
+      function getDefaultState() {
+        return {
+          year: 2026,
+          month: 12,
+          excludeSunday: true,
+          students: [
+            {
+              id: 's_1',
+              name: '김민준',
+              note: '초4',
+              level: 'elementary',
+              schedule: normalizeScheduleObj({
+                1: { t1: '손그림', t2: '', t3: '', t4: '' },
+                2: { t1: '', t2: '컴퓨터', t3: '손그림+컴퓨터', t4: '' },
+                3: { t1: '', t2: '', t3: '', t4: '' },
+                4: { t1: '', t2: '', t3: '손그림', t4: '' },
+                5: { t1: '', t2: '', t3: '', t4: '' },
+                6: { t1: '', t2: '', t3: '', t4: '' }
+              }, 'elementary'),
+              monthlySchedules: {},
+              monthlyNotes: {},
+              monthlyLevels: {}
+            },
+            {
+              id: 's_2',
+              name: '이서연',
+              note: '초5',
+              level: 'elementary',
+              schedule: normalizeScheduleObj({
+                1: { t1: '', t2: '', t3: '', t4: '' },
+                2: { t1: '', t2: '', t3: '', t4: '' },
+                3: { t1: '손그림', t2: '컴퓨터', t3: '', t4: '' },
+                4: { t1: '', t2: '', t3: '', t4: '' },
+                5: { t1: '', t2: '', t3: '손그림+컴퓨터', t4: '' },
+                6: { t1: '', t2: '', t3: '', t4: '' }
+              }, 'elementary'),
+              monthlySchedules: {},
+              monthlyNotes: {},
+              monthlyLevels: {}
+            },
+            {
+              id: 's_3',
+              name: '박지호',
+              note: '중1',
+              level: 'secondary',
+              schedule: normalizeScheduleObj({
+                1: { s1: '손그림', s2: '' },
+                2: { s1: '', s2: '' },
+                3: { s1: '', s2: '컴퓨터' },
+                4: { s1: '', s2: '' },
+                5: { s1: '손그림+컴퓨터', s2: '' },
+                6: { s1: '', s2: '' }
+              }, 'secondary'),
+              monthlySchedules: {},
+              monthlyNotes: {},
+              monthlyLevels: {}
+            }
+          ],
+          monthlyStudents: {
+            '2026-12': ['s_1', 's_2', 's_3']
+          },
+          excludedMonthlyStudents: {},
+          records: {
+            '2026-12': {
+              's_1': { '1': ['출석', '', '', ''], '8': ['출석', '', '보강', ''] },
+              's_2': { '2': ['출석', '출석', '', ''], '4': ['병결', '', '', ''] },
+              's_3': { '2': ['출석', ''] }
+            }
+          },
+          subjectOverrides: {}
+        };
+      }
+
+      function normalizeStudent(s, idx) {
+        const baseLvl = normalizeLevel(s.level);
+        const monthlyLevels = {};
+        if (s.monthlyLevels && typeof s.monthlyLevels === 'object') {
+          Object.keys(s.monthlyLevels).forEach(ym => {
+            monthlyLevels[ym] = normalizeLevel(s.monthlyLevels[ym]);
+          });
+        }
+        const monthlySchedules = {};
+        if (s.monthlySchedules && typeof s.monthlySchedules === 'object') {
+          Object.keys(s.monthlySchedules).forEach(ym => {
+            const effLvl = monthlyLevels[ym] || baseLvl;
+            monthlySchedules[ym] = normalizeScheduleObj(s.monthlySchedules[ym], effLvl);
+          });
+        }
+        const monthlyNotes = {};
+        if (s.monthlyNotes && typeof s.monthlyNotes === 'object') {
+          Object.keys(s.monthlyNotes).forEach(ym => {
+            monthlyNotes[ym] = String(s.monthlyNotes[ym] ?? '');
+          });
+        }
+        const monthlyNames = {};
+        if (s.monthlyNames && typeof s.monthlyNames === 'object') {
+          Object.keys(s.monthlyNames).forEach(ym => {
+            monthlyNames[ym] = String(s.monthlyNames[ym] ?? '');
+          });
+        }
+        return {
+          id: s.id || ('s_' + idx + '_' + Date.now()),
+          name: String(s.name || '이름없음'),
+          note: String(s.note || ''),
+          level: baseLvl,
+          schedule: normalizeScheduleObj(s.schedule, baseLvl),
+          registeredYm: s.registeredYm || '',
+          monthlySchedules,
+          monthlyNotes,
+          monthlyLevels,
+          monthlyNames
+        };
+      }
+
+      function getStudentName(student, ym = getYmKey()) {
+        if (student.monthlyNames && Object.prototype.hasOwnProperty.call(student.monthlyNames, ym)) {
+          return student.monthlyNames[ym];
+        }
+        return student.name || '이름없음';
+      }
+
+      function getStudentLevel(student, ym = getYmKey()) {
+        if (student.monthlyLevels && Object.prototype.hasOwnProperty.call(student.monthlyLevels, ym)) {
+          return normalizeLevel(student.monthlyLevels[ym]);
+        }
+        return normalizeLevel(student.level);
+      }
+
+      function getStudentSchedule(student, ym = getYmKey()) {
+        const lvl = getStudentLevel(student, ym);
+        if (student.monthlySchedules && student.monthlySchedules[ym]) {
+          return normalizeScheduleObj(student.monthlySchedules[ym], lvl);
+        }
+        return normalizeScheduleObj(student.schedule, lvl);
+      }
+
+      function getStudentNote(student, ym = getYmKey()) {
+        if (student.monthlyNotes && Object.prototype.hasOwnProperty.call(student.monthlyNotes, ym)) {
+          return student.monthlyNotes[ym];
+        }
+        return student.note || '';
+      }
+
+      function getEarliestStudentYm(studentId) {
+        const stu = state.students.find(s => s.id === studentId);
+        let earliest = stu && stu.registeredYm ? stu.registeredYm : '';
+        if (state.monthlyStudents && typeof state.monthlyStudents === 'object') {
+          Object.keys(state.monthlyStudents).sort().forEach(k => {
+            if (Array.isArray(state.monthlyStudents[k]) && state.monthlyStudents[k].includes(studentId)) {
+              if (!earliest || k < earliest) earliest = k;
+            }
+          });
+        }
+        return earliest;
+      }
+
+      function syncAllMonthsStudents() {
+        if (!state.monthlyStudents || typeof state.monthlyStudents !== 'object') {
+          state.monthlyStudents = {};
+        }
+        if (!state.excludedMonthlyStudents || typeof state.excludedMonthlyStudents !== 'object') {
+          state.excludedMonthlyStudents = {};
+        }
+        const validIds = new Set(state.students.map(s => s.id));
+        const allMonthKeys = Object.keys(state.monthlyStudents)
+          .filter(k => Array.isArray(state.monthlyStudents[k]))
+          .sort();
+
+        allMonthKeys.forEach(ym => {
+          const excludedSet = new Set(
+            Array.isArray(state.excludedMonthlyStudents[ym]) ? state.excludedMonthlyStudents[ym] : []
+          );
+          const list = state.monthlyStudents[ym].filter(id => validIds.has(id) && !excludedSet.has(id));
+          state.students.forEach(s => {
+            if (excludedSet.has(s.id) || list.includes(s.id)) return;
+            const firstYm = getEarliestStudentYm(s.id);
+            if (!firstYm || firstYm <= ym) {
+              list.push(s.id);
+            }
+          });
+          state.monthlyStudents[ym] = list;
+        });
+      }
+
+      function ensureMonthStudentIds(ym = getYmKey()) {
+        if (!state.monthlyStudents || typeof state.monthlyStudents !== 'object') {
+          state.monthlyStudents = {};
+        }
+        if (!state.excludedMonthlyStudents || typeof state.excludedMonthlyStudents !== 'object') {
+          state.excludedMonthlyStudents = {};
+        }
+        const excludedSet = new Set(
+          Array.isArray(state.excludedMonthlyStudents[ym]) ? state.excludedMonthlyStudents[ym] : []
+        );
+        if (!Array.isArray(state.monthlyStudents[ym])) {
+          const prevKeys = Object.keys(state.monthlyStudents)
+            .filter(k => k < ym && Array.isArray(state.monthlyStudents[k]))
+            .sort();
+          if (prevKeys.length > 0) {
+            const latestPrev = prevKeys[prevKeys.length - 1];
+            const baseList = state.monthlyStudents[latestPrev].filter(id => !excludedSet.has(id));
+            state.students.forEach(s => {
+              if (excludedSet.has(s.id) || baseList.includes(s.id)) return;
+              const firstYm = getEarliestStudentYm(s.id);
+              if (!firstYm || firstYm <= ym) {
+                baseList.push(s.id);
+              }
+            });
+            state.monthlyStudents[ym] = baseList;
+          } else {
+            state.monthlyStudents[ym] = state.students
+              .filter(s => {
+                if (excludedSet.has(s.id)) return false;
+                const firstYm = getEarliestStudentYm(s.id);
+                return !firstYm || firstYm <= ym;
+              })
+              .map(s => s.id);
+          }
+        } else {
+          syncAllMonthsStudents();
+        }
+        return state.monthlyStudents[ym];
+      }
+
+      function getMonthStudents(ym = getYmKey()) {
+        const ids = ensureMonthStudentIds(ym);
+        const byId = new Map(state.students.map(s => [s.id, s]));
+        return ids.map(id => byId.get(id)).filter(Boolean);
+      }
+
+      function getFilteredMonthStudents(ym = getYmKey(), tab = state.activeTab) {
+        const all = getMonthStudents(ym);
+        const nt = normalizeTab(tab);
+        if (nt === 'entrance_cartoon') {
+          return all.filter(stu => getStudentLevel(stu, ym) === 'entrance_cartoon');
+        }
+        if (nt === 'entrance_situation') {
+          return all.filter(stu => getStudentLevel(stu, ym) === 'entrance_situation');
+        }
+        return all.filter(stu => !isEntranceLevel(getStudentLevel(stu, ym)));
+      }
+
+      function syncClassTabsUI() {
+        state.activeTab = normalizeTab(state.activeTab);
+        const all = getMonthStudents();
+        const cartoonCount = all.filter(stu => getStudentLevel(stu) === 'entrance_cartoon').length;
+        const situationCount = all.filter(stu => getStudentLevel(stu) === 'entrance_situation').length;
+        const prepCount = all.length - cartoonCount - situationCount;
+
+        const prepBtn = document.getElementById('tabPrepBtn');
+        const cartoonBtn = document.getElementById('tabCartoonBtn');
+        const situationBtn = document.getElementById('tabSituationBtn');
+        const prepBadge = document.getElementById('tabPrepCount');
+        const cartoonBadge = document.getElementById('tabCartoonCount');
+        const situationBadge = document.getElementById('tabSituationCount');
+        const addBtn = document.getElementById('openAddStudentBtn');
+
+        if (prepBadge) prepBadge.textContent = String(prepCount);
+        if (cartoonBadge) cartoonBadge.textContent = String(cartoonCount);
+        if (situationBadge) situationBadge.textContent = String(situationCount);
+
+        const isPrep = state.activeTab === 'prep';
+        const isCartoon = state.activeTab === 'entrance_cartoon';
+        const isSituation = state.activeTab === 'entrance_situation';
+
+        if (prepBtn) {
+          prepBtn.classList.toggle('active', isPrep);
+          prepBtn.setAttribute('aria-selected', String(isPrep));
+        }
+        if (cartoonBtn) {
+          cartoonBtn.classList.toggle('active', isCartoon);
+          cartoonBtn.setAttribute('aria-selected', String(isCartoon));
+        }
+        if (situationBtn) {
+          situationBtn.classList.toggle('active', isSituation);
+          situationBtn.setAttribute('aria-selected', String(isSituation));
+        }
+        if (addBtn) {
+          if (isCartoon) addBtn.textContent = '+ 칸만화반 학생 추가';
+          else if (isSituation) addBtn.textContent = '+ 상황표현반 학생 추가';
+          else addBtn.textContent = '+ 예비반 학생 추가';
+        }
+      }
+
+      function normalizeStatus(val) {
+        if (!val) return '';
+        if (val === '출') return '출석';
+        if (val === '결') return '결석';
+        if (val === '보') return '보강';
+        return VALID_STATUS_SET.has(val) ? val : '';
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const el = document.getElementById('saveStatus');
+          if (el) {
+            el.textContent = '자동 저장됨';
+            el.style.background = '#dcfce7';
+            el.style.color = '#166534';
+          }
+        } catch (err) {
+          console.error('저장 오류:', err);
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state = getDefaultState();
+            saveToStorage();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.students)) {
+            state = getDefaultState();
+            saveToStorage();
+            return;
+          }
+          const normStudents = parsed.students.map((s, idx) => normalizeStudent(s, idx));
+          const normMonthlyStudents = {};
+          if (parsed.monthlyStudents && typeof parsed.monthlyStudents === 'object') {
+            Object.keys(parsed.monthlyStudents).forEach(ym => {
+              if (Array.isArray(parsed.monthlyStudents[ym])) {
+                normMonthlyStudents[ym] = parsed.monthlyStudents[ym].map(String);
+              }
+            });
+          }
+          const normExcluded = {};
+          if (parsed.excludedMonthlyStudents && typeof parsed.excludedMonthlyStudents === 'object') {
+            Object.keys(parsed.excludedMonthlyStudents).forEach(ym => {
+              if (Array.isArray(parsed.excludedMonthlyStudents[ym])) {
+                normExcluded[ym] = parsed.excludedMonthlyStudents[ym].map(String);
+              }
+            });
+          }
+          state = {
+            year: Number(parsed.year) || 2026,
+            month: Number(parsed.month) || 12,
+            excludeSunday: parsed.excludeSunday !== undefined ? Boolean(parsed.excludeSunday) : true,
+            activeTab: normalizeTab(parsed.activeTab),
+            students: normStudents,
+            monthlyStudents: normMonthlyStudents,
+            excludedMonthlyStudents: normExcluded,
+            records: typeof parsed.records === 'object' && parsed.records !== null ? parsed.records : {},
+            subjectOverrides: typeof parsed.subjectOverrides === 'object' && parsed.subjectOverrides !== null ? parsed.subjectOverrides : {}
+          };
+          syncAllMonthsStudents();
+          saveToStorage();
+        } catch (err) {
+          console.error('로드 오류:', err);
+          state = getDefaultState();
+        }
+      }
+
+      function openInfoModal({ title, message, confirmText = '확인', cancelText = null, onConfirm = null }) {
+        const backdrop = document.getElementById('infoModal');
+        document.getElementById('infoModalTitle').textContent = title;
+        document.getElementById('infoModalText').textContent = message;
+        const footer = document.getElementById('infoModalFooter');
+        footer.innerHTML = '';
+
+        if (cancelText) {
+          const cBtn = document.createElement('button');
+          cBtn.type = 'button';
+          cBtn.className = 'btn';
+          cBtn.textContent = cancelText;
+          cBtn.addEventListener('click', () => backdrop.classList.remove('open'));
+          footer.appendChild(cBtn);
+        }
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'btn btn-primary';
+        okBtn.textContent = confirmText;
+        okBtn.addEventListener('click', () => {
+          backdrop.classList.remove('open');
+          if (typeof onConfirm === 'function') onConfirm();
+        });
+        footer.appendChild(okBtn);
+
+        backdrop.classList.add('open');
+      }
+
+      function getYmKey(year = state.year, month = state.month) {
+        return `${year}-${String(month).padStart(2, '0')}`;
+      }
+
+      function getCalendarDays(year, month, excludeSunday) {
+        const lastDay = new Date(year, month, 0).getDate();
+        const result = [];
+        for (let d = 1; d <= lastDay; d++) {
+          const dow = new Date(year, month - 1, d).getDay();
+          if (excludeSunday && dow === 0) continue;
+          result.push({
+            day: d,
+            dow,
+            weekday: WEEKDAYS[dow]
+          });
+        }
+        return result;
+      }
+
+      function shortSubjTag(subj) {
+        if (subj === '손그림') return '손';
+        if (subj === '컴퓨터') return '컴';
+        if (subj === '손그림+컴퓨터') return '손+컴';
+        return '';
+      }
+
+      function formatSchedule(schedule, level) {
+        const list = [];
+        MON_TO_SAT.forEach(item => {
+          const defs = getSlotDefs(level, item.dow);
+          const slotObj = normalizeDaySlotObj(schedule?.[item.dow], level);
+          const parts = [];
+          defs.forEach(d => {
+            const subj = normalizeSubject(slotObj[d.key]);
+            if (subj) {
+              parts.push(`${d.label}:${shortSubjTag(subj)}`);
+            }
+          });
+          if (parts.length > 0) {
+            list.push(`${item.label}(${parts.join(', ')})`);
+          }
+        });
+        return list.length > 0 ? list.join(' / ') : '시간선택';
+      }
+
+      function getScheduledSubjectForCell(student, day, slotIdx) {
+        const ym = getYmKey();
+        const ov = state.subjectOverrides?.[ym]?.[student.id]?.[String(day)]?.[slotIdx];
+        if (ov) return normalizeSubject(ov);
+
+        const lvl = getStudentLevel(student, ym);
+        const defs = getSlotDefs(lvl);
+        const calDays = getCalendarDays(state.year, state.month, false);
+        const dObj = calDays.find(x => x.day === day);
+        if (!dObj) return '';
+        const sched = getStudentSchedule(student, ym);
+        const daySlots = normalizeDaySlotObj(sched[dObj.dow], lvl);
+        const slotKey = defs[slotIdx]?.key;
+        return slotKey ? normalizeSubject(daySlots[slotKey]) : '';
+      }
+
+      function getOverrideSubjectForCell(studentId, day, slotIdx) {
+        const ym = getYmKey();
+        return normalizeSubject(state.subjectOverrides?.[ym]?.[studentId]?.[String(day)]?.[slotIdx] || '');
+      }
+
+      function setOverrideSubjectForCell(studentId, day, slotIdx, subj) {
+        const ym = getYmKey();
+        if (!state.subjectOverrides) state.subjectOverrides = {};
+        if (!state.subjectOverrides[ym]) state.subjectOverrides[ym] = {};
+        if (!state.subjectOverrides[ym][studentId]) state.subjectOverrides[ym][studentId] = {};
+        if (!Array.isArray(state.subjectOverrides[ym][studentId][String(day)])) {
+          state.subjectOverrides[ym][studentId][String(day)] = ['', '', '', ''];
+        }
+        state.subjectOverrides[ym][studentId][String(day)][slotIdx] = normalizeSubject(subj);
+        saveToStorage();
+        renderTable();
+      }
+
+      function getSlotValue(studentId, day, slotIdx) {
+        const ym = getYmKey();
+        const raw = state.records?.[ym]?.[studentId]?.[String(day)]?.[slotIdx] || '';
+        return normalizeStatus(raw);
+      }
+
+      function setSlotValue(studentId, day, slotIdx, newStatus) {
+        const ym = getYmKey();
+        if (!state.records[ym]) state.records[ym] = {};
+        if (!state.records[ym][studentId]) state.records[ym][studentId] = {};
+        if (!Array.isArray(state.records[ym][studentId][String(day)])) {
+          state.records[ym][studentId][String(day)] = ['', '', '', ''];
+        }
+        state.records[ym][studentId][String(day)][slotIdx] = normalizeStatus(newStatus);
+        saveToStorage();
+        renderTable();
+      }
+
+      function computeStats(student, calDays) {
+        const lvl = getStudentLevel(student);
+        const defs = getSlotDefs(lvl);
+        const activeSched = getStudentSchedule(student);
+
+        let registered = 0;
+        calDays.forEach(d => {
+          const dayObj = normalizeDaySlotObj(activeSched[d.dow], lvl);
+          defs.forEach(slotDef => {
+            if (normalizeSubject(dayObj[slotDef.key])) registered += 1;
+          });
+        });
+
+        const ym = getYmKey();
+        const stuRec = state.records?.[ym]?.[student.id] || {};
+
+        let deducted = 0;
+        let absences = 0;
+        let makeups = 0;
+
+        Object.values(stuRec).forEach(arr => {
+          if (!Array.isArray(arr)) return;
+          for (let i = 0; i < arr.length; i++) {
+            const st = normalizeStatus(arr[i]);
+            if (!st) continue;
+            if (st === '출석') {
+              deducted += 1;
+            } else if (st === '보강') {
+              deducted += 1;
+              makeups += 1;
+            } else if (ABSENCE_SET.has(st)) {
+              absences += 1;
+            }
+          }
+        });
+
+        return {
+          registered,
+          remaining: registered - deducted,
+          absences,
+          makeups
+        };
+      }
+
+      function syncPopupSubjectButtons() {
+        if (!activePopup.studentId || activePopup.day === null || activePopup.slot === null) return;
+        const curOv = getOverrideSubjectForCell(activePopup.studentId, activePopup.day, activePopup.slot);
+        document.querySelectorAll('#popupSubjBar .subj-pick-btn').forEach(btn => {
+          btn.classList.toggle('selected-subj', (btn.dataset.subj || '') === curOv);
+        });
+      }
+
+      function closeStatusPopup() {
+        const pop = document.getElementById('statusPopup');
+        pop.classList.remove('open');
+        activePopup = { studentId: null, day: null, slot: null };
+        document.querySelectorAll('.att-td.active-target').forEach(el => {
+          el.classList.remove('active-target');
+        });
+      }
+
+      function openStatusPopupForCell(tdElement, studentId, day, slotIdx) {
+        const student = state.students.find(s => s.id === studentId);
+        if (!student) return;
+
+        closeStatusPopup();
+        activePopup = { studentId, day, slot: slotIdx };
+        tdElement.classList.add('active-target');
+
+        const dow = new Date(state.year, state.month - 1, day).getDay();
+        const defs = getSlotDefs(getStudentLevel(student), dow);
+        const slotLabel = defs[slotIdx]?.label || `${slotIdx + 1}타임`;
+
+        const pop = document.getElementById('statusPopup');
+        document.getElementById('statusPopupTitle').textContent =
+          `${getStudentName(student)} · ${state.month}/${day} (${slotLabel})`;
+
+        syncPopupSubjectButtons();
+        pop.classList.add('open');
+
+        const rect = tdElement.getBoundingClientRect();
+        const popW = pop.offsetWidth || 260;
+        const popH = pop.offsetHeight || 360;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        let left = rect.right + 6;
+        if (left + popW > vw - 10) {
+          left = rect.left - popW - 6;
+        }
+        if (left < 10) {
+          left = Math.max(10, Math.min(vw - popW - 10, rect.left));
+        }
+
+        let top = rect.top;
+        if (top + popH > vh - 10) {
+          top = vh - popH - 10;
+        }
+        if (top < 10) {
+          top = 10;
+        }
+
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+      }
+
+      function renderTable() {
+        const thead = document.getElementById('attThead');
+        const tbody = document.getElementById('attTbody');
+        const calDays = getCalendarDays(state.year, state.month, state.excludeSunday);
+
+        let h1 = '<tr>';
+        h1 += '<th rowspan="2" class="sticky-left col-name">이름</th>';
+        h1 += '<th rowspan="2" class="sticky-left col-sched">수강시간/과목</th>';
+        h1 += '<th rowspan="2" class="sticky-left col-reg">등록횟수</th>';
+        h1 += '<th rowspan="2" class="sticky-left col-rem">남은타임</th>';
+        h1 += '<th rowspan="2" class="sticky-left col-abs">결석</th>';
+        h1 += '<th rowspan="2" class="sticky-left col-makeup sticky-left-shadow">보강</th>';
+
+        calDays.forEach(d => {
+          const cls = d.dow === 6 ? 'sat' : (d.dow === 0 ? 'sun' : '');
+          h1 += `<th class="${cls}">${state.month}/${d.day}</th>`;
+        });
+        h1 += '</tr>';
+
+        let h2 = '<tr>';
+        calDays.forEach(d => {
+          const cls = d.dow === 6 ? 'sat' : (d.dow === 0 ? 'sun' : '');
+          h2 += `<th class="${cls}">${d.weekday}</th>`;
+        });
+        h2 += '</tr>';
+
+        thead.innerHTML = h1 + h2;
+
+        syncClassTabsUI();
+        const monthStudents = getFilteredMonthStudents();
+        const tabName = getTabDisplayName(state.activeTab);
+        const addShortLabel = state.activeTab === 'entrance_cartoon'
+          ? '칸만화반'
+          : (state.activeTab === 'entrance_situation' ? '상황표현반' : '예비반');
+
+        if (monthStudents.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="${6 + calDays.length}" class="empty-state">
+                <div style="font-weight:800;font-size:14px;margin-bottom:6px;">${state.year}년 ${state.month}월 ${tabName}에 등록된 학생이 없습니다.</div>
+                <div style="font-size:12px;">상단의 <strong>[+ ${addShortLabel} 학생 추가]</strong> 버튼을 눌러 학생을 추가해 주세요.</div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        monthStudents.forEach((stu, idx) => {
+          const lvl = getStudentLevel(stu);
+          const defs = getSlotDefs(lvl);
+          const rowSpanCount = defs.length;
+          const activeSched = getStudentSchedule(stu);
+          const stats = computeStats(stu, calDays);
+          const rowBg = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+          const schedText = formatSchedule(activeSched, lvl);
+          const activeNote = getStudentNote(stu);
+          const lvlBadge = lvl === 'entrance_cartoon'
+            ? '<span class="level-tag-ent">칸만화반</span>'
+            : (lvl === 'entrance_situation'
+              ? '<span class="level-tag-sit">상황표현반</span>'
+              : (lvl === 'secondary'
+                ? '<span class="level-tag-sec">중·고등</span>'
+                : '<span class="level-tag-elem">초등</span>'));
+
+          let remClass = 'rem-badge';
+          if (stats.remaining < 0) remClass += ' neg';
+          else if (stats.remaining === 0) remClass += ' zero';
+
+          const rows = [];
+          for (let r = 0; r < rowSpanCount; r++) {
+            const tr = document.createElement('tr');
+            tr.style.backgroundColor = rowBg;
+            tr.dataset.studentId = stu.id;
+            rows.push(tr);
+          }
+
+          const tdName = document.createElement('td');
+          tdName.rowSpan = rowSpanCount;
+          tdName.className = 'sticky-left col-name info-cell student-bottom-border';
+          tdName.style.backgroundColor = rowBg;
+          tdName.innerHTML = `
+            <div class="student-name-box">
+              <span class="drag-handle" title="마우스로 잡고 위아래로 끌어서 순서 이동">⋮⋮</span>
+              <div class="student-info-click" style="min-width:0;text-align:left;cursor:pointer;flex:1;" title="클릭하여 이름 / 구분 / 메모 수정">
+                <div class="student-badge-row">
+                  ${lvlBadge}
+                  ${activeNote ? `<span class="student-group-tag">${escapeHtml(activeNote)}</span>` : ''}
+                </div>
+                <span class="student-name-text">${escapeHtml(getStudentName(stu))}</span>
+              </div>
+              <div class="student-actions">
+                <button type="button" class="mini-act-btn edit-btn" title="수정">수정</button>
+                <div style="display:flex;gap:1px;">
+                  <button type="button" class="mini-act-btn up-btn" title="위로 이동">▲</button>
+                  <button type="button" class="mini-act-btn down-btn" title="아래로 이동">▼</button>
+                  <button type="button" class="mini-act-btn del del-btn" title="학생 삭제/제외">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          const dragHandle = tdName.querySelector('.drag-handle');
+          dragHandle.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            e.preventDefault();
+            e.stopPropagation();
+            closeStatusPopup();
+
+            dragState.studentId = stu.id;
+            dragState.targetStudentId = null;
+            dragState.position = null;
+            rows.forEach(r => r.classList.add('dragging-student'));
+
+            const clearIndicators = () => {
+              document.querySelectorAll('#attTbody tr').forEach(tr => {
+                tr.classList.remove('drag-over-top', 'drag-over-bottom');
+              });
+            };
+
+            const onPointerMove = (moveEv) => {
+              if (!dragState.studentId) return;
+              clearIndicators();
+              dragState.targetStudentId = null;
+              dragState.position = null;
+
+              const el = document.elementFromPoint(moveEv.clientX, moveEv.clientY);
+              const overTr = el ? el.closest('#attTbody tr[data-student-id]') : null;
+              if (!overTr) return;
+
+              const targetId = overTr.dataset.studentId;
+              if (!targetId || targetId === dragState.studentId) return;
+
+              const targetRows = Array.from(document.querySelectorAll(`#attTbody tr[data-student-id="${targetId}"]`));
+              if (targetRows.length === 0) return;
+
+              const firstRect = targetRows[0].getBoundingClientRect();
+              const lastRect = targetRows[targetRows.length - 1].getBoundingClientRect();
+              const midY = (firstRect.top + lastRect.bottom) / 2;
+
+              if (moveEv.clientY < midY) {
+                targetRows[0].classList.add('drag-over-top');
+                dragState.targetStudentId = targetId;
+                dragState.position = 'before';
+              } else {
+                targetRows[targetRows.length - 1].classList.add('drag-over-bottom');
+                dragState.targetStudentId = targetId;
+                dragState.position = 'after';
+              }
+            };
+
+            const onPointerUp = () => {
+              window.removeEventListener('pointermove', onPointerMove);
+              window.removeEventListener('pointerup', onPointerUp);
+              window.removeEventListener('pointercancel', onPointerUp);
+
+              const { studentId: srcId, targetStudentId: tgtId, position: pos } = dragState;
+              dragState = { studentId: null, targetStudentId: null, position: null };
+              clearIndicators();
+              document.querySelectorAll('#attTbody tr.dragging-student').forEach(tr => {
+                tr.classList.remove('dragging-student');
+              });
+
+              if (srcId && tgtId && pos) {
+                reorderStudent(srcId, tgtId, pos);
+              }
+            };
+
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
+          });
+          tdName.querySelector('.student-info-click').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditStudentModal(stu.id);
+          });
+          tdName.querySelector('.edit-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openEditStudentModal(stu.id);
+          });
+          tdName.querySelector('.up-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveStudent(stu.id, -1);
+          });
+          tdName.querySelector('.down-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            moveStudent(stu.id, 1);
+          });
+          tdName.querySelector('.del-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            confirmDeleteStudent(stu.id, getStudentName(stu));
+          });
+          rows[0].appendChild(tdName);
+
+          const tdSched = document.createElement('td');
+          tdSched.rowSpan = rowSpanCount;
+          tdSched.className = 'sticky-left col-sched info-cell student-bottom-border';
+          tdSched.style.backgroundColor = rowBg;
+          const schedBtn = document.createElement('button');
+          schedBtn.type = 'button';
+          schedBtn.className = 'sched-btn';
+          schedBtn.textContent = schedText;
+          schedBtn.title = '클릭 또는 터치하여 수강요일, 타임 및 손그림/컴퓨터 설정';
+          schedBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openScheduleModal(stu.id);
+          });
+          tdSched.appendChild(schedBtn);
+          rows[0].appendChild(tdSched);
+
+          const tdReg = document.createElement('td');
+          tdReg.rowSpan = rowSpanCount;
+          tdReg.className = 'sticky-left col-reg info-cell student-bottom-border';
+          tdReg.style.backgroundColor = rowBg;
+          tdReg.innerHTML = `<span class="stat-num">${stats.registered}</span>`;
+          rows[0].appendChild(tdReg);
+
+          const tdRem = document.createElement('td');
+          tdRem.rowSpan = rowSpanCount;
+          tdRem.className = 'sticky-left col-rem info-cell student-bottom-border';
+          tdRem.style.backgroundColor = rowBg;
+          tdRem.innerHTML = `<span class="${remClass}">${stats.remaining}</span>`;
+          rows[0].appendChild(tdRem);
+
+          const tdAbs = document.createElement('td');
+          tdAbs.rowSpan = rowSpanCount;
+          tdAbs.className = 'sticky-left col-abs info-cell student-bottom-border';
+          tdAbs.style.backgroundColor = rowBg;
+          tdAbs.innerHTML = `<span class="stat-num" style="color:${stats.absences > 0 ? '#dc2626' : '#94a3b8'};">${stats.absences}</span>`;
+          rows[0].appendChild(tdAbs);
+
+          const tdMake = document.createElement('td');
+          tdMake.rowSpan = rowSpanCount;
+          tdMake.className = 'sticky-left col-makeup info-cell student-bottom-border sticky-left-shadow';
+          tdMake.style.backgroundColor = rowBg;
+          tdMake.innerHTML = `<span class="stat-num" style="color:${stats.makeups > 0 ? '#2563eb' : '#94a3b8'};">${stats.makeups}</span>`;
+          rows[0].appendChild(tdMake);
+
+          for (let r = 0; r < rowSpanCount; r++) {
+            const slotDef = defs[r];
+            const isLastRow = (r === rowSpanCount - 1);
+            const borderCls = isLastRow ? 'student-bottom-border' : 'slot-divider-border';
+
+            calDays.forEach(d => {
+              const daySlotObj = normalizeDaySlotObj(activeSched[d.dow], lvl);
+              const baseSubj = normalizeSubject(daySlotObj[slotDef.key]);
+              const isHighlighted = Boolean(baseSubj);
+              const effSubj = getScheduledSubjectForCell(stu, d.day, r);
+              const daySlotDef = getSlotDefs(lvl, d.dow)[r] || slotDef;
+              const val = getSlotValue(stu.id, d.day, r);
+              const td = createAttendanceTd(stu.id, d.day, r, val, isHighlighted, borderCls, daySlotDef.short, effSubj);
+              rows[r].appendChild(td);
+            });
+
+            frag.appendChild(rows[r]);
+          }
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+      }
+
+      function createAttendanceTd(studentId, day, slotIdx, statusVal, isHighlighted, borderClass, hintText, effSubj) {
+        const td = document.createElement('td');
+        td.className = `att-td ${borderClass}${isHighlighted ? ' is-scheduled' : ''}`;
+        td.dataset.studentId = studentId;
+        td.dataset.day = String(day);
+        td.dataset.slot = String(slotIdx);
+
+        const inner = document.createElement('div');
+        inner.className = 'slot-inner';
+
+        const badge = getSubjectShort(effSubj);
+        const badgeHtml = badge ? `<span class="subj-badge ${badge.cls}">${badge.text}</span>` : '';
+
+        if (statusVal) {
+          inner.innerHTML = `<span class="chip chip-${statusVal}">${statusVal}</span>${badgeHtml}`;
+        } else if (badgeHtml) {
+          inner.innerHTML = `${badgeHtml}<span class="slot-hint">${escapeHtml(hintText)}</span>`;
+        } else {
+          inner.innerHTML = `<span class="slot-hint">${escapeHtml(hintText)}</span>`;
+        }
+
+        td.appendChild(inner);
+
+        td.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openStatusPopupForCell(td, studentId, day, slotIdx);
+        });
+
+        return td;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let dragState = {
+        studentId: null,
+        targetStudentId: null,
+        position: null
+      };
+
+      function applyOrderToFutureMonths(baseYm) {
+        const baseIds = state.monthlyStudents[baseYm];
+        if (!Array.isArray(baseIds)) return;
+
+        const orderIndexMap = new Map(baseIds.map((id, i) => [id, i]));
+        state.students.sort((a, b) => {
+          const ia = orderIndexMap.has(a.id) ? orderIndexMap.get(a.id) : Number.MAX_SAFE_INTEGER;
+          const ib = orderIndexMap.has(b.id) ? orderIndexMap.get(b.id) : Number.MAX_SAFE_INTEGER;
+          return ia - ib;
+        });
+
+        Object.keys(state.monthlyStudents)
+          .filter(k => k > baseYm && Array.isArray(state.monthlyStudents[k]))
+          .sort()
+          .forEach(futureYm => {
+            const futureIds = state.monthlyStudents[futureYm];
+            const futureSet = new Set(futureIds);
+            const sortedFuture = baseIds.filter(id => futureSet.has(id));
+            futureIds.forEach(id => {
+              if (!sortedFuture.includes(id)) {
+                sortedFuture.push(id);
+              }
+            });
+            state.monthlyStudents[futureYm] = sortedFuture;
+          });
+      }
+
+      function reorderStudent(sourceId, targetId, position) {
+        if (!sourceId || !targetId || sourceId === targetId) return;
+        const ym = getYmKey();
+        const ids = ensureMonthStudentIds(ym);
+        const fromIdx = ids.indexOf(sourceId);
+        if (fromIdx < 0) return;
+        const [movedItem] = ids.splice(fromIdx, 1);
+        let toIdx = ids.indexOf(targetId);
+        if (toIdx < 0) {
+          ids.splice(fromIdx, 0, movedItem);
+          return;
+        }
+        if (position === 'after') {
+          toIdx += 1;
+        }
+        ids.splice(toIdx, 0, movedItem);
+        applyOrderToFutureMonths(ym);
+        saveToStorage();
+        renderTable();
+      }
+
+      function moveStudent(studentId, delta) {
+        const ym = getYmKey();
+        const ids = ensureMonthStudentIds(ym);
+        const visibleIds = getFilteredMonthStudents(ym).map(s => s.id);
+        const vIdx = visibleIds.indexOf(studentId);
+        if (vIdx < 0) return;
+        const vTarget = vIdx + delta;
+        if (vTarget < 0 || vTarget >= visibleIds.length) return;
+        const swapTargetId = visibleIds[vTarget];
+
+        const fromIdx = ids.indexOf(studentId);
+        const toIdx = ids.indexOf(swapTargetId);
+        if (fromIdx < 0 || toIdx < 0) return;
+        const [item] = ids.splice(fromIdx, 1);
+        ids.splice(toIdx, 0, item);
+        applyOrderToFutureMonths(ym);
+        saveToStorage();
+        renderTable();
+      }
+
+      function confirmDeleteStudent(studentId, name) {
+        const ym = getYmKey();
+        const backdrop = document.getElementById('infoModal');
+        document.getElementById('infoModalTitle').textContent = '학생 제외 / 삭제';
+        document.getElementById('infoModalText').textContent =
+          `'${name}' 학생을 ${state.year}년 ${state.month}월 출석부에서 제외할까요?
+(다른 달의 기록은 그대로 유지됩니다.)`;
+        const footer = document.getElementById('infoModalFooter');
+        footer.innerHTML = '';
+
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'btn';
+        cBtn.textContent = '취소';
+        cBtn.addEventListener('click', () => backdrop.classList.remove('open'));
+        footer.appendChild(cBtn);
+
+        const allDelBtn = document.createElement('button');
+        allDelBtn.type = 'button';
+        allDelBtn.className = 'btn btn-danger-soft';
+        allDelBtn.textContent = '전체 달에서 완전삭제';
+        allDelBtn.addEventListener('click', () => {
+          backdrop.classList.remove('open');
+          state.students = state.students.filter(s => s.id !== studentId);
+          if (state.monthlyStudents && typeof state.monthlyStudents === 'object') {
+            Object.keys(state.monthlyStudents).forEach(k => {
+              if (Array.isArray(state.monthlyStudents[k])) {
+                state.monthlyStudents[k] = state.monthlyStudents[k].filter(id => id !== studentId);
+              }
+            });
+          }
+          if (state.excludedMonthlyStudents && typeof state.excludedMonthlyStudents === 'object') {
+            Object.keys(state.excludedMonthlyStudents).forEach(k => {
+              if (Array.isArray(state.excludedMonthlyStudents[k])) {
+                state.excludedMonthlyStudents[k] = state.excludedMonthlyStudents[k].filter(id => id !== studentId);
+              }
+            });
+          }
+          saveToStorage();
+          renderTable();
+        });
+        footer.appendChild(allDelBtn);
+
+        const monthDelBtn = document.createElement('button');
+        monthDelBtn.type = 'button';
+        monthDelBtn.className = 'btn btn-primary';
+        monthDelBtn.textContent = `${state.month}월에서만 제외`;
+        monthDelBtn.addEventListener('click', () => {
+          backdrop.classList.remove('open');
+          if (!state.excludedMonthlyStudents || typeof state.excludedMonthlyStudents !== 'object') {
+            state.excludedMonthlyStudents = {};
+          }
+          if (!Array.isArray(state.excludedMonthlyStudents[ym])) {
+            state.excludedMonthlyStudents[ym] = [];
+          }
+          if (!state.excludedMonthlyStudents[ym].includes(studentId)) {
+            state.excludedMonthlyStudents[ym].push(studentId);
+          }
+          const ids = ensureMonthStudentIds(ym);
+          state.monthlyStudents[ym] = ids.filter(id => id !== studentId);
+          saveToStorage();
+          renderTable();
+        });
+        footer.appendChild(monthDelBtn);
+
+        backdrop.classList.add('open');
+      }
+
+      function syncLevelButtons() {
+        const elemBtn = document.getElementById('levelElemBtn');
+        const secBtn = document.getElementById('levelSecBtn');
+        const entBtn = document.getElementById('levelEntBtn');
+        const sitBtn = document.getElementById('levelSitBtn');
+        elemBtn.classList.toggle('selected', draftLevel === 'elementary');
+        secBtn.classList.toggle('selected', draftLevel === 'secondary');
+        if (entBtn) entBtn.classList.toggle('selected', draftLevel === 'entrance_cartoon');
+        if (sitBtn) sitBtn.classList.toggle('selected', draftLevel === 'entrance_situation');
+      }
+
+      function renderDraftDayGrid() {
+        syncLevelButtons();
+        const grid = document.getElementById('modalDayGrid');
+        grid.innerHTML = '';
+        MON_TO_SAT.forEach(item => {
+          const defs = getSlotDefs(draftLevel, item.dow);
+          const cur = normalizeDaySlotObj(draftSchedule[item.dow], draftLevel);
+          const card = document.createElement('div');
+          card.className = 'day-slot-card';
+
+          const pickedSummary = defs
+            .map(d => {
+              const s = normalizeSubject(cur[d.key]);
+              return s ? `${d.short}:${shortSubjTag(s)}` : '';
+            })
+            .filter(Boolean);
+
+          const title = document.createElement('div');
+          title.className = 'day-slot-title';
+          title.innerHTML = `<span>${item.label}요일</span><span style="font-size:10px;color:var(--text-sub);">${pickedSummary.length ? pickedSummary.join(' ') : '없음'}</span>`;
+
+          card.appendChild(title);
+
+          defs.forEach(d => {
+            const curSubj = normalizeSubject(cur[d.key]);
+            const row = document.createElement('div');
+            row.className = 'slot-config-row' + (curSubj ? ' active-row' : '');
+
+            const lbl = document.createElement('span');
+            lbl.className = 'slot-time-label';
+            lbl.textContent = d.label;
+
+            const sel = document.createElement('select');
+            sel.className = 'slot-subj-select';
+            [
+              { v: '', t: '없음' },
+              { v: '손그림', t: '손그림' },
+              { v: '컴퓨터', t: '컴퓨터' },
+              { v: '손그림+컴퓨터', t: '손+컴 같이' }
+            ].forEach(optDef => {
+              const op = document.createElement('option');
+              op.value = optDef.v;
+              op.textContent = optDef.t;
+              if (curSubj === optDef.v) op.selected = true;
+              sel.appendChild(op);
+            });
+
+            sel.addEventListener('change', (e) => {
+              const next = normalizeDaySlotObj(draftSchedule[item.dow], draftLevel);
+              next[d.key] = normalizeSubject(e.target.value);
+              draftSchedule[item.dow] = next;
+              renderDraftDayGrid();
+            });
+
+            row.appendChild(lbl);
+            row.appendChild(sel);
+            card.appendChild(row);
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function handleLevelSelect(newLvl) {
+        const normalized = normalizeLevel(newLvl);
+        if (draftLevel === normalized) return;
+        const prevDefs = getSlotDefs(draftLevel);
+        const converted = createEmptyWeekSchedule(normalized);
+
+        const oldIsEnt = isEntranceLevel(draftLevel);
+        const newIsEnt = isEntranceLevel(normalized);
+        MON_TO_SAT.forEach(item => {
+          const oldDay = normalizeDaySlotObj(draftSchedule[item.dow], draftLevel);
+          if (draftLevel === 'elementary' && (normalized === 'secondary' || newIsEnt)) {
+            const firstHalf = normalizeSubject(oldDay.t1) || normalizeSubject(oldDay.t2);
+            const secondHalf = normalizeSubject(oldDay.t3) || normalizeSubject(oldDay.t4);
+            if (firstHalf) converted[item.dow].s1 = firstHalf;
+            if (secondHalf) converted[item.dow].s2 = secondHalf;
+          } else if ((draftLevel === 'secondary' || oldIsEnt) && normalized === 'elementary') {
+            if (normalizeSubject(oldDay.s1)) converted[item.dow].t1 = normalizeSubject(oldDay.s1);
+            if (normalizeSubject(oldDay.s2)) converted[item.dow].t3 = normalizeSubject(oldDay.s2);
+          } else if (draftLevel === 'secondary' && newIsEnt) {
+            converted[item.dow].m1 = '';
+            converted[item.dow].s1 = normalizeSubject(oldDay.s1);
+            converted[item.dow].s2 = normalizeSubject(oldDay.s2);
+          } else if (oldIsEnt && normalized === 'secondary') {
+            converted[item.dow].s1 = normalizeSubject(oldDay.s1) || normalizeSubject(oldDay.m1);
+            converted[item.dow].s2 = normalizeSubject(oldDay.s2);
+          } else {
+            prevDefs.forEach((pd) => {
+              const v = normalizeSubject(oldDay[pd.key]);
+              if (v && pd.key in converted[item.dow]) {
+                converted[item.dow][pd.key] = v;
+              }
+            });
+          }
+        });
+
+        draftLevel = normalized;
+        draftSchedule = converted;
+        renderDraftDayGrid();
+      }
+
+      function openAddStudentModal() {
+        closeStatusPopup();
+        modalMode = 'add';
+        editingStudentId = null;
+        const nt = normalizeTab(state.activeTab);
+        const isEnt = nt === 'entrance_cartoon' || nt === 'entrance_situation';
+        const modalTitleText = nt === 'entrance_cartoon'
+          ? '입시반 · 칸만화반 학생 추가'
+          : (nt === 'entrance_situation' ? '입시반 · 상황표현반 학생 추가' : '예비반 학생 추가');
+        document.getElementById('studentModalTitle').textContent = modalTitleText;
+        document.getElementById('newStudentFields').style.display = 'block';
+        document.getElementById('modalLevelSection').style.display = 'block';
+        document.getElementById('modalScheduleSection').style.display = 'block';
+        document.querySelector('label[for="studentNameInput"]').textContent = '학생 이름 *';
+        document.getElementById('studentNoteLabel').textContent = '학년 / 학교 / 반 메모 (선택)';
+        document.getElementById('studentNoteInput').placeholder = isEnt ? '예: 고2 / 입시A반' : '예: 초4 / 한밭초 / A반';
+        document.getElementById('studentNameInput').value = '';
+        document.getElementById('studentNoteInput').value = '';
+        draftLevel = isEnt ? nt : 'elementary';
+        draftSchedule = createEmptyWeekSchedule(draftLevel);
+        renderDraftDayGrid();
+        document.getElementById('studentModal').classList.add('open');
+        setTimeout(() => document.getElementById('studentNameInput').focus(), 40);
+      }
+
+      function openEditStudentModal(studentId) {
+        const stu = state.students.find(s => s.id === studentId);
+        if (!stu) return;
+        closeStatusPopup();
+        modalMode = 'editStudent';
+        editingStudentId = studentId;
+        document.getElementById('studentModalTitle').textContent = `학생 정보 수정 (${state.year}년 ${state.month}월 기준)`;
+        document.getElementById('newStudentFields').style.display = 'block';
+        document.getElementById('modalLevelSection').style.display = 'block';
+        document.getElementById('modalScheduleSection').style.display = 'block';
+        document.querySelector('label[for="studentNameInput"]').textContent = `학생 이름 * (${state.year}년 ${state.month}월만 적용)`;
+        document.getElementById('studentNoteLabel').textContent = `학년 / 학교 / 반 메모 (${state.year}년 ${state.month}월만 적용)`;
+        document.getElementById('modalScheduleLabel').textContent = `수강요일 및 타임별 과목 설정 (${state.year}년 ${state.month}월만 적용)`;
+        document.getElementById('studentNameInput').value = getStudentName(stu);
+        document.getElementById('studentNoteInput').value = getStudentNote(stu);
+        draftLevel = getStudentLevel(stu);
+        draftSchedule = cloneWeekSchedule(getStudentSchedule(stu), draftLevel);
+        renderDraftDayGrid();
+        document.getElementById('studentModal').classList.add('open');
+        setTimeout(() => document.getElementById('studentNameInput').focus(), 40);
+      }
+
+      function openScheduleModal(studentId) {
+        const stu = state.students.find(s => s.id === studentId);
+        if (!stu) return;
+        closeStatusPopup();
+        modalMode = 'editSchedule';
+        editingStudentId = studentId;
+        document.getElementById('studentModalTitle').textContent = `${getStudentName(stu)} 수강시간/과목 변경 (${state.year}년 ${state.month}월만 적용)`;
+        document.getElementById('newStudentFields').style.display = 'none';
+        document.getElementById('modalLevelSection').style.display = 'block';
+        document.getElementById('modalScheduleSection').style.display = 'block';
+        document.getElementById('modalScheduleLabel').textContent = `수강요일 및 타임별 과목 설정 (${state.year}년 ${state.month}월만 적용)`;
+        draftLevel = getStudentLevel(stu);
+        draftSchedule = cloneWeekSchedule(getStudentSchedule(stu), draftLevel);
+        renderDraftDayGrid();
+        document.getElementById('studentModal').classList.add('open');
+      }
+
+      function closeStudentModal() {
+        document.getElementById('studentModal').classList.remove('open');
+      }
+
+      function saveStudentModal() {
+        const ym = getYmKey();
+        if (modalMode === 'add') {
+          const nameEl = document.getElementById('studentNameInput');
+          const noteEl = document.getElementById('studentNoteInput');
+          const name = nameEl.value.trim();
+          if (!name) {
+            nameEl.focus();
+            return;
+          }
+          const newId = 's_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+          const ids = [...ensureMonthStudentIds(ym)];
+          state.students.push({
+            id: newId,
+            name,
+            note: noteEl.value.trim(),
+            level: draftLevel,
+            schedule: cloneWeekSchedule(draftSchedule, draftLevel),
+            registeredYm: ym,
+            monthlySchedules: {},
+            monthlyNotes: {},
+            monthlyLevels: {},
+            monthlyNames: {}
+          });
+          ids.push(newId);
+          state.monthlyStudents[ym] = ids;
+          Object.keys(state.monthlyStudents).forEach(k => {
+            if (k > ym && Array.isArray(state.monthlyStudents[k]) && !state.monthlyStudents[k].includes(newId)) {
+              state.monthlyStudents[k].push(newId);
+            }
+          });
+          state.activeTab = isEntranceLevel(draftLevel) ? draftLevel : 'prep';
+          saveToStorage();
+          renderTable();
+          closeStudentModal();
+        } else if (modalMode === 'editStudent' && editingStudentId) {
+          const stu = state.students.find(s => s.id === editingStudentId);
+          const nameEl = document.getElementById('studentNameInput');
+          const noteEl = document.getElementById('studentNoteInput');
+          const name = nameEl.value.trim();
+          if (!name) {
+            nameEl.focus();
+            return;
+          }
+          if (stu) {
+            stu.monthlyNames = stu.monthlyNames || {};
+            stu.monthlyNotes = stu.monthlyNotes || {};
+            stu.monthlySchedules = stu.monthlySchedules || {};
+            stu.monthlyLevels = stu.monthlyLevels || {};
+            stu.monthlyNames[ym] = name;
+            stu.monthlyNotes[ym] = noteEl.value.trim();
+            stu.monthlyLevels[ym] = draftLevel;
+            stu.monthlySchedules[ym] = cloneWeekSchedule(draftSchedule, draftLevel);
+            state.activeTab = isEntranceLevel(draftLevel) ? draftLevel : 'prep';
+            saveToStorage();
+            renderTable();
+          }
+          closeStudentModal();
+        } else if (modalMode === 'editSchedule' && editingStudentId) {
+          const stu = state.students.find(s => s.id === editingStudentId);
+          if (stu) {
+            stu.monthlySchedules = stu.monthlySchedules || {};
+            stu.monthlyLevels = stu.monthlyLevels || {};
+            stu.monthlyLevels[ym] = draftLevel;
+            stu.monthlySchedules[ym] = cloneWeekSchedule(draftSchedule, draftLevel);
+            state.activeTab = isEntranceLevel(draftLevel) ? draftLevel : 'prep';
+            saveToStorage();
+            renderTable();
+          }
+          closeStudentModal();
+        }
+      }
+
+      function populateYearMonthSelects() {
+        const ySel = document.getElementById('yearSelect');
+        const mSel = document.getElementById('monthSelect');
+
+        ySel.innerHTML = '';
+        for (let y = 2024; y <= 2032; y++) {
+          const opt = document.createElement('option');
+          opt.value = String(y);
+          opt.textContent = String(y);
+          if (y === state.year) opt.selected = true;
+          ySel.appendChild(opt);
+        }
+
+        mSel.innerHTML = '';
+        for (let m = 1; m <= 12; m++) {
+          const opt = document.createElement('option');
+          opt.value = String(m);
+          opt.textContent = String(m);
+          if (m === state.month) opt.selected = true;
+          mSel.appendChild(opt);
+        }
+
+        document.getElementById('excludeSundayCheck').checked = state.excludeSunday;
+      }
+
+      function exportCsv() {
+        const calDays = getCalendarDays(state.year, state.month, state.excludeSunday);
+        const header = [
+          '이름', '구분', '메모', '수강시간/과목', '타임', '등록횟수', '남은타임', '결석', '보강',
+          ...calDays.map(d => `${state.month}/${d.day}(${d.weekday})`)
+        ];
+        const rows = [header];
+
+        getFilteredMonthStudents().forEach(stu => {
+          const lvl = getStudentLevel(stu);
+          const defs = getSlotDefs(lvl);
+          const stats = computeStats(stu, calDays);
+          const sched = formatSchedule(getStudentSchedule(stu), lvl);
+          const note = getStudentNote(stu);
+          const lvlLabel = getLevelLabel(lvl);
+
+          const wkndDefs = getSlotDefs(lvl, 6);
+          defs.forEach((slotDef, idx) => {
+            const isFirst = idx === 0;
+            const wkndLabel = wkndDefs[idx]?.label;
+            const timeCol = wkndLabel && wkndLabel !== slotDef.label
+              ? `${slotDef.label} (주말 ${wkndLabel})`
+              : slotDef.label;
+            rows.push([
+              getStudentName(stu),
+              lvlLabel,
+              note,
+              sched,
+              timeCol,
+              isFirst ? stats.registered : '',
+              isFirst ? stats.remaining : '',
+              isFirst ? stats.absences : '',
+              isFirst ? stats.makeups : '',
+              ...calDays.map(d => {
+                const st = getSlotValue(stu.id, d.day, idx);
+                const subj = getScheduledSubjectForCell(stu, d.day, idx);
+                if (!st && !subj) return '';
+                if (st && subj) return `${st}(${subj})`;
+                return st || subj;
+              })
+            ]);
+          });
+        });
+
+        const csvText = '\uFEFF' + rows
+          .map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('\r\n');
+
+        const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const tabTag = getTabFileSlug(state.activeTab);
+        a.download = `학원출석부_${tabTag}_${state.year}_${String(state.month).padStart(2, '0')}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function exportJsonBackup() {
+        const jsonText = JSON.stringify(state, null, 2);
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `학원출석부_백업_${state.year}_${String(state.month).padStart(2, '0')}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function bindEvents() {
+        document.getElementById('yearSelect').addEventListener('change', (e) => {
+          state.year = Number(e.target.value);
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('monthSelect').addEventListener('change', (e) => {
+          state.month = Number(e.target.value);
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+          if (state.month === 1) {
+            state.year -= 1;
+            state.month = 12;
+          } else {
+            state.month -= 1;
+          }
+          populateYearMonthSelects();
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+          if (state.month === 12) {
+            state.year += 1;
+            state.month = 1;
+          } else {
+            state.month += 1;
+          }
+          populateYearMonthSelects();
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('excludeSundayCheck').addEventListener('change', (e) => {
+          state.excludeSunday = Boolean(e.target.checked);
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('popupSubjBar').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const btn = e.target.closest('.subj-pick-btn');
+          if (!btn) return;
+          if (activePopup.studentId && activePopup.day !== null && activePopup.slot !== null) {
+            const { studentId, day, slot } = activePopup;
+            setOverrideSubjectForCell(studentId, day, slot, btn.dataset.subj || '');
+            syncPopupSubjectButtons();
+          }
+        });
+
+        document.getElementById('statusPopup').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const btn = e.target.closest('.choice-btn');
+          if (!btn) return;
+          const status = btn.dataset.status ?? '';
+          if (activePopup.studentId && activePopup.day !== null && activePopup.slot !== null) {
+            const { studentId, day, slot } = activePopup;
+            closeStatusPopup();
+            setSlotValue(studentId, day, slot, status);
+          }
+        });
+
+        document.getElementById('closeStatusPopupBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeStatusPopup();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('#statusPopup') && !e.target.closest('.att-td')) {
+            closeStatusPopup();
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeStatusPopup();
+            closeStudentModal();
+            document.getElementById('infoModal').classList.remove('open');
+          }
+        });
+
+        document.getElementById('tabPrepBtn').addEventListener('click', () => {
+          if (state.activeTab === 'prep') return;
+          closeStatusPopup();
+          state.activeTab = 'prep';
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('tabCartoonBtn').addEventListener('click', () => {
+          if (state.activeTab === 'entrance_cartoon') return;
+          closeStatusPopup();
+          state.activeTab = 'entrance_cartoon';
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('tabSituationBtn').addEventListener('click', () => {
+          if (state.activeTab === 'entrance_situation') return;
+          closeStatusPopup();
+          state.activeTab = 'entrance_situation';
+          saveToStorage();
+          renderTable();
+        });
+
+        document.getElementById('levelElemBtn').addEventListener('click', () => handleLevelSelect('elementary'));
+        document.getElementById('levelSecBtn').addEventListener('click', () => handleLevelSelect('secondary'));
+        document.getElementById('levelEntBtn').addEventListener('click', () => handleLevelSelect('entrance_cartoon'));
+        document.getElementById('levelSitBtn').addEventListener('click', () => handleLevelSelect('entrance_situation'));
+
+        document.getElementById('openAddStudentBtn').addEventListener('click', openAddStudentModal);
+        document.getElementById('cancelStudentModalBtn').addEventListener('click', closeStudentModal);
+        document.getElementById('confirmStudentModalBtn').addEventListener('click', saveStudentModal);
+        document.getElementById('studentNameInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveStudentModal();
+        });
+
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+        document.getElementById('saveJsonBtn').addEventListener('click', exportJsonBackup);
+
+        const fileInput = document.getElementById('loadJsonInput');
+        document.getElementById('loadJsonTriggerBtn').addEventListener('click', () => {
+          fileInput.value = '';
+          fileInput.click();
+        });
+
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const parsed = JSON.parse(String(ev.target.result || ''));
+              if (!parsed || !Array.isArray(parsed.students)) {
+                throw new Error('형식 오류');
+              }
+              state.year = Number(parsed.year) || state.year;
+              state.month = Number(parsed.month) || state.month;
+              state.excludeSunday = parsed.excludeSunday !== undefined ? Boolean(parsed.excludeSunday) : true;
+              state.students = parsed.students.map((s, idx) => normalizeStudent(s, idx));
+              const normMs = {};
+              if (parsed.monthlyStudents && typeof parsed.monthlyStudents === 'object') {
+                Object.keys(parsed.monthlyStudents).forEach(ym => {
+                  if (Array.isArray(parsed.monthlyStudents[ym])) {
+                    normMs[ym] = parsed.monthlyStudents[ym].map(String);
+                  }
+                });
+              }
+              const normEx = {};
+              if (parsed.excludedMonthlyStudents && typeof parsed.excludedMonthlyStudents === 'object') {
+                Object.keys(parsed.excludedMonthlyStudents).forEach(ym => {
+                  if (Array.isArray(parsed.excludedMonthlyStudents[ym])) {
+                    normEx[ym] = parsed.excludedMonthlyStudents[ym].map(String);
+                  }
+                });
+              }
+              state.monthlyStudents = normMs;
+              state.excludedMonthlyStudents = normEx;
+              state.records = typeof parsed.records === 'object' && parsed.records !== null ? parsed.records : {};
+              state.subjectOverrides = typeof parsed.subjectOverrides === 'object' && parsed.subjectOverrides !== null ? parsed.subjectOverrides : {};
+              syncAllMonthsStudents();
+              populateYearMonthSelects();
+              saveToStorage();
+              renderTable();
+              openInfoModal({ title: '불러오기 완료', message: '백업 데이터를 불러왔습니다.' });
+            } catch (err) {
+              openInfoModal({ title: '불러오기 실패', message: '올바른 출석부 백업(.json) 파일인지 확인해 주세요.' });
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetSampleBtn').addEventListener('click', () => {
+          openInfoModal({
+            title: '샘플 초기화',
+            message: '입력된 기록을 모두 지우고 기본 샘플 데이터로 되돌릴까요?',
+            confirmText: '초기화',
+            cancelText: '취소',
+            onConfirm: () => {
+              state = getDefaultState();
+              populateYearMonthSelects();
+              saveToStorage();
+              renderTable();
+            }
+          });
+        });
+      }
+
+      // =========================================================================
+      // [실시간 공유 설정 - Firebase Realtime Database 무료 플랜]
+      // 아래 FIREBASE_CONFIG 안에 본인 Firebase 프로젝트 값을 넣으면 실시간 동기화가 켜집니다.
+      // 값을 비워두면 기존처럼 내 브라우저(localStorage)에만 저장됩니다.
+      // =========================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyAXxgmHDnO6vwL1t7ChT64CofSW1bTNYqU',
+        authDomain: 'daejeon-intro.firebaseapp.com',
+        databaseURL: 'https://daejeon-intro-default-rtdb.firebaseio.com',
+        projectId: 'daejeon-intro'
+      };
+      const CLOUD_ROOM_PATH = 'academy_attendance_shared_v1';
+
+      let cloudWriteTimer = null;
+      let isApplyingRemoteState = false;
+      let cloudSaveFn = null;
+
+      function hasFirebaseConfig() {
+        return Boolean(
+          FIREBASE_CONFIG &&
+          FIREBASE_CONFIG.apiKey &&
+          FIREBASE_CONFIG.databaseURL &&
+          !String(FIREBASE_CONFIG.databaseURL).includes('your-project')
+        );
+      }
+
+      function setCloudStatusBadge(text, bg, fg) {
+        const el = document.getElementById('saveStatus');
+        if (!el) return;
+        el.textContent = text;
+        el.style.background = bg;
+        el.style.color = fg;
+      }
+
+      function applyRemoteStateSnapshot(remoteData) {
+        if (!remoteData || !Array.isArray(remoteData.students)) return;
+        isApplyingRemoteState = true;
+        try {
+          const normStudents = remoteData.students.map((s, idx) => normalizeStudent(s, idx));
+          const normMs = {};
+          if (remoteData.monthlyStudents && typeof remoteData.monthlyStudents === 'object') {
+            Object.keys(remoteData.monthlyStudents).forEach(ym => {
+              if (Array.isArray(remoteData.monthlyStudents[ym])) {
+                normMs[ym] = remoteData.monthlyStudents[ym].map(String);
+              }
+            });
+          }
+          const normEx = {};
+          if (remoteData.excludedMonthlyStudents && typeof remoteData.excludedMonthlyStudents === 'object') {
+            Object.keys(remoteData.excludedMonthlyStudents).forEach(ym => {
+              if (Array.isArray(remoteData.excludedMonthlyStudents[ym])) {
+                normEx[ym] = remoteData.excludedMonthlyStudents[ym].map(String);
+              }
+            });
+          }
+          state.students = normStudents;
+          state.monthlyStudents = normMs;
+          state.excludedMonthlyStudents = normEx;
+          state.records = typeof remoteData.records === 'object' && remoteData.records !== null ? remoteData.records : {};
+          state.subjectOverrides = typeof remoteData.subjectOverrides === 'object' && remoteData.subjectOverrides !== null ? remoteData.subjectOverrides : {};
+          syncAllMonthsStudents();
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+          populateYearMonthSelects();
+          renderTable();
+          setCloudStatusBadge('실시간 동기화됨', '#dbeafe', '#1e40af');
+        } finally {
+          isApplyingRemoteState = false;
+        }
+      }
+
+      const _origSaveToStorage = saveToStorage;
+      saveToStorage = function () {
+        _origSaveToStorage();
+        if (!hasFirebaseConfig() || isApplyingRemoteState) return;
+        setCloudStatusBadge('실시간 저장 중...', '#fef9c3', '#854d0e');
+        if (cloudWriteTimer) clearTimeout(cloudWriteTimer);
+        cloudWriteTimer = setTimeout(() => {
+          if (typeof cloudSaveFn === 'function') {
+            const payload = {
+              students: state.students,
+              monthlyStudents: state.monthlyStudents,
+              excludedMonthlyStudents: state.excludedMonthlyStudents,
+              records: state.records,
+              subjectOverrides: state.subjectOverrides,
+              updatedAt: Date.now()
+            };
+            Promise.resolve(cloudSaveFn(payload))
+              .then(() => {
+                setCloudStatusBadge('실시간 동기화됨', '#dbeafe', '#1e40af');
+              })
+              .catch(() => {
+                setCloudStatusBadge('동기화 확인 필요', '#fee2e2', '#991b1b');
+              });
+          }
+        }, 120);
+      };
+
+      async function initFirebaseRealtimeIfConfigured() {
+        if (!hasFirebaseConfig()) {
+          setCloudStatusBadge('로컬 저장 중 (공유 전)', '#dcfce7', '#166534');
+          return;
+        }
+        try {
+          setCloudStatusBadge('실시간 연결 중...', '#fef9c3', '#854d0e');
+          const [{ initializeApp }, { getDatabase, ref, set, onValue }] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js')
+          ]);
+          const app = initializeApp(FIREBASE_CONFIG);
+          const db = getDatabase(app);
+          const roomRef = ref(db, CLOUD_ROOM_PATH);
+
+          cloudSaveFn = (dataObj) => set(roomRef, dataObj);
+
+          onValue(roomRef, (snapshot) => {
+            const val = snapshot.val();
+            if (val) {
+              applyRemoteStateSnapshot(val);
+            } else {
+              // 최초 1회 기존 로컬 데이터를 클라우드에 올림
+              cloudSaveFn({
+                students: state.students,
+                monthlyStudents: state.monthlyStudents,
+                excludedMonthlyStudents: state.excludedMonthlyStudents,
+                records: state.records,
+                subjectOverrides: state.subjectOverrides,
+                updatedAt: Date.now()
+              });
+              setCloudStatusBadge('실시간 동기화됨', '#dbeafe', '#1e40af');
+            }
+          });
+        } catch (err) {
+          console.error('Firebase 초기화 실패:', err);
+          setCloudStatusBadge('로컬 저장 중', '#fee2e2', '#991b1b');
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadFromStorage();
+        populateYearMonthSelects();
+        bindEvents();
+        renderTable();
+        initFirebaseRealtimeIfConfigured();
+      });
+    })();
+  </script>
+</body>
+</html>
